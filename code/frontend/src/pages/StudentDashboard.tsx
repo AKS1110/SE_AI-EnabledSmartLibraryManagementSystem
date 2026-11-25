@@ -31,8 +31,7 @@ function StudentDashboard({ rollNo }: StudentDashboardProps) {
 
   const { loans } = useStudentLoans(rollNo);
   const { notifications, unreadCount, markAsRead, markAllAsRead } =
-    useNotifications();
-
+    useNotifications(rollNo);
   const { activeLoanCount, overdueLoanCount, outstandingFine } =
     getLoanSummary(loans);
 

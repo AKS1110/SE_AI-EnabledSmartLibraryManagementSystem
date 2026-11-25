@@ -3,7 +3,6 @@ import {
   LOAN_PERIOD_DAYS,
   calculateLoanDetails,
   daysFromToday,
-  formatLongDate,
 } from "../utils/loanRules";
 
 export interface MockStudent {
@@ -37,8 +36,9 @@ export interface MockLoan {
 }
 
 export interface MockNotification {
-  id: number;
-  type: "OVERDUE" | "REMINDER" | "COLLECTION";
+  id: string;
+  Roll_No: string;
+  type: "OVERDUE" | "REMINDER" | "COLLECTION" | "FINE" | "LOAN";
   title: string;
   message: string;
   date: string;
@@ -244,31 +244,29 @@ export const mockLoans: MockLoan[] = [
   osLoan,
 ];
 
-// Messages are built from the loans above, so they always match.
+// Fixed library announcements, each belonging to one student.
+// Overdue, reminder, fine and borrow/return notifications are NOT listed
+// here: they are generated from the loans (see utils/notificationRules.ts),
+// so they always match what the loan panel shows.
 export const mockNotifications: MockNotification[] = [
   {
-    id: 1,
-    type: "OVERDUE",
-    title: "Book Overdue",
-    message: `${cleanCodeLoan.Asset_Name} is overdue by ${cleanCodeLoan.Overdue_Days} days. Return it to stop the fine from growing (₹${FINE_PER_DAY} per day).`,
-    date: daysFromToday(0),
-    read: false,
-  },
-  {
-    id: 2,
-    type: "REMINDER",
-    title: "Return Reminder",
-    message: `${aiBookLoan.Asset_Name} is due on ${formatLongDate(aiBookLoan.Due_Date)}.`,
-    date: daysFromToday(0),
-    read: false,
-  },
-  {
-    id: 3,
+    id: "announcement-1",
+    Roll_No: STUDENT_ROLL_NO,
     type: "COLLECTION",
     title: "Collection Notification",
     message: "Your requested library collection is ready for pickup.",
     date: daysFromToday(-1),
     read: true,
+  },
+  {
+    id: "announcement-2",
+    Roll_No: "1024160011",
+    type: "OVERDUE",
+    title: "Book Overdue",
+    message:
+      "Computer Networks is overdue. Please return it to avoid further fines.",
+    date: daysFromToday(0),
+    read: false,
   },
 ];
 
@@ -318,114 +316,16 @@ export const mockOverdueIssues: MockOverdueIssue[] = [
   },
 ];
 
+// Copies of each book (by Asset_Id) currently borrowed by OTHER students.
+// The logged-in student's own loans are added on top of this in the UI.
+export const COPIES_HELD_BY_OTHERS: Record<number, number> = {
+  102: 1, // Clean Code
+  104: 1, // Computer Networks (Aman Sharma's overdue loan)
+  108: 1, // Robotics Engineering Handbook
+};
+
 const delay = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
-
-export async function mockIntelligentSearch(
-  _rollNo: string,
-  queryText: string
-): Promise<MockSearchResponse> {
-  await delay(500);
-
-  const query = queryText.trim().toLowerCase();
-
-  const isAvailableRequest =
-    query.includes("available") ||
-    query.includes("borrow") ||
-    query.includes("issue") ||
-    query.includes("can i get");
-
-  let detectedCategory: string | null = null;
-
-  const categories = [
-    "artificial intelligence",
-    "machine learning",
-    "programming",
-    "database",
-    "networking",
-    "operating systems",
-    "algorithms",
-    "robotics",
-  ];
-
-  for (const category of categories) {
-    if (query.includes(category)) {
-      detectedCategory = category;
-      break;
-    }
-  }
-
-  const results = mockAssets
-    .map((asset) => {
-      const searchableText =
-        `${asset.Title} ${asset.Author_Publisher} ${asset.Category}`.toLowerCase();
-
-      let score = 0;
-
-      if (query && searchableText.includes(query)) {
-        score += 1;
-      }
-
-      const words = query.split(/\s+/).filter(Boolean);
-
-      for (const word of words) {
-        if (word.length > 2 && searchableText.includes(word)) {
-          score += 0.2;
-        }
-      }
-
-      if (
-        detectedCategory &&
-        asset.Category.toLowerCase() === detectedCategory
-      ) {
-        score += 1;
-      }
-
-      const currentlyIssued =
-        asset.Asset_Id === 101 ? 1 : asset.Asset_Id === 102 ? 2 : 0;
-
-      return {
-        asset_id: asset.Asset_Id,
-        title: asset.Title,
-        isbn: null,
-        publisher: asset.Author_Publisher,
-        category: asset.Category,
-        total_copies: asset.Total_Copies,
-        currently_issued: currentlyIssued,
-        available_copies: Math.max(
-          asset.Total_Copies - currentlyIssued,
-          0
-        ),
-        relevance_score: Number(score.toFixed(2)),
-      };
-    })
-    .filter((result) => result.relevance_score > 0)
-    .sort((a, b) => b.relevance_score - a.relevance_score);
-
-  return {
-    intent: query
-      ? `Searching the library catalog for "${queryText}"`
-      : "Showing recommended library resources",
-    category: detectedCategory,
-    is_available_request: isAvailableRequest,
-    used_ai: true,
-    fallback_used: false,
-    results:
-      results.length > 0
-        ? results
-        : mockAssets.slice(0, 5).map((asset, index) => ({
-            asset_id: asset.Asset_Id,
-            title: asset.Title,
-            isbn: null,
-            publisher: asset.Author_Publisher,
-            category: asset.Category,
-            total_copies: asset.Total_Copies,
-            currently_issued: 0,
-            available_copies: asset.Total_Copies,
-            relevance_score: Number((0.5 - index * 0.05).toFixed(2)),
-          })),
-  };
-}
 
 export async function mockStudentFines(rollNo: string) {
   await delay(350);

@@ -77,3 +77,11 @@ export function calculateLoanDetails(loan: MockLoan): MockLoan {
         : loan.Paid_Status,
   };
 }
+
+// Whole days from today until a date (negative if the date has passed).
+export function daysUntil(dateString: string): number {
+  return Math.round(
+    (getDateTimestamp(dateString) - getDateTimestamp(formatDate(new Date()))) /
+      MS_PER_DAY
+  );
+}

@@ -4,7 +4,9 @@ import {
   Check,
   CheckCheck,
   Clock3,
+  IndianRupee,
   PackageCheck,
+  BookOpen,
 } from "lucide-react";
 
 import type { MockNotification } from "../../mockData/mockData";
@@ -12,7 +14,7 @@ import type { MockNotification } from "../../mockData/mockData";
 interface NotificationCenterProps {
   notifications: MockNotification[];
   unreadCount: number;
-  markAsRead: (id: number) => void;
+  markAsRead: (id: string) => void;
   markAllAsRead: () => void;
 }
 
@@ -22,6 +24,7 @@ function NotificationCenter({
   markAsRead,
   markAllAsRead,
 }: NotificationCenterProps) {
+
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "OVERDUE":
@@ -42,6 +45,20 @@ function NotificationCenter({
         return (
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-100">
             <PackageCheck size={17} className="text-green-600" />
+          </div>
+        );
+
+      case "FINE":
+        return (
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-100">
+            <IndianRupee size={17} className="text-orange-600" />
+          </div>
+        );
+
+      case "LOAN":
+        return (
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100">
+            <BookOpen size={17} className="text-indigo-600" />
           </div>
         );
 

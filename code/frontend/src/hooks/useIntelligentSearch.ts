@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { mockIntelligentSearch } from "../mockData/mockData";
+import { searchCatalog } from "../utils/catalogSearch";
 import type { MockSearchResponse } from "../mockData/mockData";
 
 export function useIntelligentSearch(rollNo: string) {
@@ -20,7 +20,7 @@ export function useIntelligentSearch(rollNo: string) {
     setError("");
 
     try {
-      const response = await mockIntelligentSearch(rollNo, finalQuery);
+      const response = await searchCatalog(rollNo, finalQuery);
       setResult(response);
     } catch {
       setError("Something went wrong while searching.");
