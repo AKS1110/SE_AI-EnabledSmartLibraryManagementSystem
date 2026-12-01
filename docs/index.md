@@ -1,182 +1,156 @@
 # AI-Enabled Smart Library Management and Resource Recommendation System
 
-**UCS503P — Software Engineering Project**  
-Thapar Institute of Engineering and Technology, Patiala
+**UCS503P Software Engineering Project · Thapar Institute of Engineering and Technology, Patiala**
 
-[View source repository](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem) · [View README](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/README.md)
+A library catalogue can tell a student that a title exists. The next question is whether a copy is on the shelf. This project connects resource discovery with copy availability, loan dates and fines. Its runnable prototype lets a student explore those decisions using a sample account.
 
----
+[View the final presentation (PDF)](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/project-report-final/Presentation/SE_Smart_Library_Presentation%20%28final%20pdf%29.pdf) · [Run the student portal](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/README.md#run-the-student-portal) · [Browse the project repository](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem)
 
-## Project Overview
+## Student portal walkthrough
 
-The **AI-Enabled Smart Library Management and Resource Recommendation System** is a web-based platform that combines conventional library operations with controlled AI-assisted resource discovery.
+| Action | What the student sees |
+| --- | --- |
+| Search for **Find machine learning resources** | *Machine Learning with Python* appears with three of three copies available in the sample catalogue. |
+| Open **My Borrowed Assets** | The account has two active loans, one overdue book and ₹18 outstanding. The demo uses a 14-day loan period and charges ₹2 per late day. |
+| Return *Clean Code* | Its six overdue days produce a ₹12 charge. Returning the book takes it off the active-loan list and fixes the charge at the return date. |
+| Select **Pay ₹12** | The displayed balance falls to ₹6, the unpaid amount on a book returned earlier. |
+| Select **Mark all read** in Notifications | The unread count falls from two to zero. |
 
-The system supports students in finding relevant library resources and provides library staff with tools to manage catalogue records, student information, circulation, returns, overdue items, fines, and notifications.
+The React portal keeps these changes in browser memory. Reloading restores the sample data. Its search ranks local catalogue entries, and its Campus Agent drawer returns a preset reply. The integrated design below describes how these features would use shared library records.
 
-The project combines a conventional library management workflow with a controlled AI layer. Routine database operations remain deterministic, while AI is used where natural-language interpretation and resource recommendations add value.
+## System architecture
 
-## Core Features
+In the three-tier design, students and staff use a React web client. A FastAPI application service validates requests and applies circulation rules, while MySQL stores the library records. The repository includes the student frontend and the SQL schema and seed scripts. Connecting them through an authenticated API is the next integration step.
 
-| Feature | Description |
-|---|---|
-| Catalogue management | Maintain book and library resource records. |
-| Student management | Maintain student and member information. |
-| Direct catalogue search | Find a specific book using its title, author, ISBN, or other identifying details. |
-| Natural-language discovery | Describe a subject or learning requirement and receive relevant resource suggestions. |
-| Availability-aware recommendations | Include catalogue and circulation availability when presenting results. |
-| Record onboarding | Validate bulk records and identify potential duplicates. |
-| Circulation management | Record book issue and return transactions. |
-| Overdue monitoring | Identify overdue issues using backend/database rules. |
-| Fine management | Calculate and maintain applicable fines. |
-| Notifications | Generate notifications for due-date and overdue events. |
+The data model separates a title in `books` from a physical copy in `assets`. A `loans` record identifies the student and the specific copy borrowed. A `fines` record refers to one loan, so the library can explain the charge even after the copy returns to circulation. [MySQL schema](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/code/backend/database/schema.sql)
 
-### Two Search Modes
+### Planned AI services
 
-The system distinguishes between two types of resource search:
+| Service | Library task |
+| --- | --- |
+| Library Intelligence Agent | Interpret a topic request such as “beginner books on machine learning”, retrieve catalogue matches and check stock. A known title, author or ISBN can go directly to catalogue lookup. |
+| Record Onboarding Agent | Validate an incoming batch of member or catalogue records, identify possible duplicates and send flagged entries to staff for review. |
+| Library Monitoring Agent | Check overdue loans, prepare reminders and identify resources with high demand and low availability for a librarian’s acquisition review. |
 
-1. **Direct catalogue search:** Used when a student knows the specific book or identifying information. This uses conventional catalogue-search logic without unnecessary AI processing.
-2. **Natural-language discovery:** Used when a student describes what they want to learn or the type of resource they need. The Library Intelligence Agent interprets the request and helps identify relevant catalogue items.
+The design routes agent requests through predefined backend tools. The application owns copy allocation, return dates and fine calculations. [Final presentation, slides 6–9](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/project-report-final/Presentation/SE_Smart_Library_Presentation%20%28final%20pdf%29.pdf)
 
-## System Architecture
+## System diagrams
 
-The application follows a modular three-tier architecture consisting of a React web interface, a FastAPI backend, and a MySQL database, with a controlled AI agent layer.
+Expand a diagram to preview it, then select the image to open the full-size original.
 
-### Architecture Components
+### Who uses the library?
 
-| Component | Responsibility |
-|---|---|
-| Student / Administrator Interface | Provides the web interface for library users and staff. |
-| Backend REST API | Handles authentication, validation, business rules, and communication with the database and agents. |
-| MySQL Database | Stores student, employee, catalogue, circulation, fine, notification, and search-related records. |
-| AI Agent Layer | Provides controlled natural-language discovery, record onboarding, and monitoring assistance. |
+The use-case model connects students and librarians to discovery, member records, circulation, fines and notifications.
 
-AI agents interact with application data through predefined backend APIs and tools. They do not receive unrestricted SQL access. Issue/return transactions, overdue detection, and fine calculation remain under deterministic backend/database control.
+<details markdown="1">
+<summary>Use-case diagram</summary>
 
-## AI Agent Layer
+[![Students, librarians and three supporting agents connected to library use cases](Diagrams/Use%20Case%20Diagram/Use%20Case%20Diagram.png)](Diagrams/Use%20Case%20Diagram/Use%20Case%20Diagram.png)
 
-### Library Intelligence Agent
+</details>
 
-- Interprets natural-language resource requests.
-- Extracts relevant topics, keywords, and categories.
-- Searches the library catalogue through controlled backend APIs.
-- Checks resource availability.
-- Presents relevant resource suggestions.
+### How does a search become a loan?
 
-### Record Onboarding Agent
+The swimlanes follow the student’s decision to borrow after reviewing results. The three data flow diagrams move from the system boundary to the processes and data stores involved in a resource search.
 
-- Accepts incoming student or resource records.
-- Validates required fields and record formats.
-- Identifies potential duplicate records.
-- Prepares valid records for controlled database insertion.
+<details markdown="1">
+<summary>Activity and swimlane diagram</summary>
 
-### Library Monitoring Agent
+[![Swimlanes for the student, web interface, backend, intelligence agent, database and library staff](Diagrams/Swimlane%20Diagram/SwimLane_Diagram.png)](Diagrams/Swimlane%20Diagram/SwimLane_Diagram.png)
 
-- Supports monitoring of due dates and overdue issues.
-- Uses backend rules for overdue detection and fine calculation.
-- Supports the generation of notification entries.
-- Helps staff review relevant circulation events.
+</details>
 
-## Technology Stack
+<details markdown="1">
+<summary>Level 0 DFD · system context</summary>
 
-| Layer | Technology |
-|---|---|
-| Frontend | React |
-| Backend | Python 3.11+, FastAPI |
-| Database | MySQL |
-| AI integration | LangChain / OpenAI API |
-| Data validation | Pydantic |
-| Communication | REST APIs |
-| Version control | Git and GitHub |
-| CI/CD | GitHub Actions |
-| Documentation | MkDocs Material |
+[![Library system boundary and information exchanged with users and agents](Diagrams/Data%20Flow%20Diagrams/DFD_Level0.png)](Diagrams/Data%20Flow%20Diagrams/DFD_Level0.png)
 
-## System Design Diagrams
+</details>
 
-The following diagrams document the system requirements, data movement, database structure, and object interactions. Select a diagram to view it at full size.
+<details markdown="1">
+<summary>Level 1 DFD · system processes</summary>
 
-### Use Case Diagram
+[![Search, records management, circulation, fine tracking and monitoring processes](Diagrams/Data%20Flow%20Diagrams/DFD_Level1.png)](Diagrams/Data%20Flow%20Diagrams/DFD_Level1.png)
 
-[![Use Case Diagram](Diagrams/Use%20Case%20Diagram/Use%20Case%20Diagram.png)](Diagrams/Use%20Case%20Diagram/Use%20Case%20Diagram.png)
+</details>
 
-### Data Flow Diagrams
+<details markdown="1">
+<summary>Level 2 DFD · intelligent search</summary>
 
-#### Level 0 — Context Diagram
+[![Query parsing, catalogue retrieval and recommendation generation](Diagrams/Data%20Flow%20Diagrams/Level_2_DFD.png)](Diagrams/Data%20Flow%20Diagrams/Level_2_DFD.png)
 
-[![Level 0 DFD](Diagrams/Data%20Flow%20Diagrams/DFD_Level0.png)](Diagrams/Data%20Flow%20Diagrams/DFD_Level0.png)
+</details>
 
-#### Level 1 — System DFD
+### How are records and services connected?
 
-[![Level 1 DFD](Diagrams/Data%20Flow%20Diagrams/DFD_Level1.png)](Diagrams/Data%20Flow%20Diagrams/DFD_Level1.png)
+The ER and class diagrams describe the data and the objects that use it. The sequence and collaboration diagrams trace the messages behind a transaction. The deployment diagram places the browser, application service and database on their intended hosts.
 
-#### Level 2 — Intelligent Search DFD
+<details markdown="1">
+<summary>Entity–relationship diagram</summary>
 
-[![Level 2 DFD](Diagrams/Data%20Flow%20Diagrams/Level_2_DFD.png)](Diagrams/Data%20Flow%20Diagrams/Level_2_DFD.png)
+[![Conceptual relationships between students, issues, titles, employees, fines, notifications and search logs](Diagrams/ER%20Diagram/ER_Diagram.png)](Diagrams/ER%20Diagram/ER_Diagram.png)
 
-### Entity Relationship Diagram
+</details>
 
-[![Entity Relationship Diagram](Diagrams/ER%20Diagram/ER_Diagram.png)](Diagrams/ER%20Diagram/ER_Diagram.png)
+<details markdown="1">
+<summary>Class diagram</summary>
 
-### Class Diagram
+[![Library domain classes and supporting agents with attributes and relationships](Diagrams/Class%20Diagram/ClassDiagram.png)](Diagrams/Class%20Diagram/ClassDiagram.png)
 
-[![Class Diagram](Diagrams/Class%20Diagram/ClassDiagram.png)](Diagrams/Class%20Diagram/ClassDiagram.png)
+</details>
 
-### Sequence Diagram
+<details markdown="1">
+<summary>Sequence diagram</summary>
 
-[![Sequence Diagram](Diagrams/Sequence%20Diagram/SequenceDiagram.png)](Diagrams/Sequence%20Diagram/SequenceDiagram.png)
+[![Time-ordered messages for search, issue, monitoring and return](Diagrams/Sequence%20Diagram/SequenceDiagram.png)](Diagrams/Sequence%20Diagram/SequenceDiagram.png)
 
-### Activity / Swimlane Diagram
+</details>
 
-[![Swimlane Diagram](Diagrams/Swimlane%20Diagram/SwimLane_Diagram.png)](Diagrams/Swimlane%20Diagram/SwimLane_Diagram.png)
+<details markdown="1">
+<summary>Collaboration diagram</summary>
 
-## Testing and Evaluation
+[![Numbered messages between the portal, agents, backend and database](Diagrams/Collaboration%20Diagram/Collaboration_Diagram.png)](Diagrams/Collaboration%20Diagram/Collaboration_Diagram.png)
 
-The project includes a test-case workbook covering the system's planned functional and workflow validation. The following values are project evaluation targets, not claims of achieved results.
+</details>
 
-| Evaluation Metric | Target |
-|---|---:|
+<details markdown="1">
+<summary>Deployment diagram</summary>
+
+[![Target deployment of the web client, API, database, scheduler and external services](Diagrams/Deployement%20Diagram/Deployment_Diagram.png)](Diagrams/Deployement%20Diagram/Deployment_Diagram.png)
+
+</details>
+
+## Testing and evaluation
+
+The workbook specifies seven integration cases. **TC-01A/B** cover issue and return, **TC-02A/B** cover topic search and exact-title routing, **TC-03** covers duplicate handling, and **TC-04A/B** cover overdue fines and acquisition recommendations. All seven are recorded as **Not run**. The student walkthrough above describes observed frontend behaviour with sample data. [Test-case workbook (Excel)](Test_Cases_SmartLibraryMgmtSystem.xlsx)
+
+The workbook’s overdue scenario uses a ₹5 daily rate. For a loan five days late, its expected fine is ₹25. The browser demo applies ₹2 per day, which gives ₹10 for the same interval.
+
+| Evaluation target | Goal |
+| --- | ---: |
 | Resource discovery time | ≤ 10 seconds |
+| Median response time for common non-AI API calls | ≤ 500 ms |
 | Duplicate detection precision | ≥ 90% |
-| Overdue detection coverage | ≥ 99% |
-| Recommendation accuracy | ≥ 90% |
-| Median API response time | ≤ 500 ms |
-| Automated test coverage | ≥ 70% |
+| Detection of known overdue loans | ≥ 99% |
+| Accuracy of high-demand, low-stock recommendations | ≥ 90% |
+| Automated coverage of critical backend logic | ≥ 70% |
 
-## Development Approach
+## Project materials
 
-Development follows an incremental software engineering process:
+| Stage | Materials |
+| --- | --- |
+| Proposal | [Project proposal (PDF)](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/project-proposal/AI-EnabledSmartLibManagementSystem.pdf) |
+| Prototype | [Prototype report (LaTeX)](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/project-report-prototype-stage/AI_EnabledSmartLibManagementSystem.tex) · [Prototype presentation (PDF)](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/project-report-prototype-stage/AI_EnabledSmartLibManagement%28ppt%29.pdf) |
+| End-semester evaluation | [Final project folder](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/tree/master/project-report-final) · [Final presentation (PDF)](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/project-report-final/Presentation/SE_Smart_Library_Presentation%20%28final%20pdf%29.pdf) · [PowerPoint slides](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/project-report-final/Presentation/SE_Smart_Library_Presentation%20%28final%20pptx%29.pptx) |
+| Schedule and progress | [Gantt chart (PDF)](gantt_chart-LibraryMgmtSystem.pdf) · [Schedule workbook](gantt_chart-LibraryMgmtSystem.xlsx) · [Development journals](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/tree/master/journals) |
 
-1. Requirements analysis and project planning.
-2. Database and backend foundation.
-3. Core library workflows and frontend integration.
-4. AI-assisted functionality integration.
-5. Testing, evaluation, and refinement.
-6. Deployment and documentation.
+## Project team
 
-GitHub Actions is used to automate documentation deployment. The project also maintains a development schedule and individual weekly journals to record progress.
+| Name | Roll number | Role |
+| --- | --- | --- |
+| Arnav Agarwal | 1024160010 | Primary author |
+| Aradhya Goyal | 1024160135 | Team member |
+| Amanjot Kaur Sidhu | 1024160025 | Team member |
 
-## Project Documentation
-
-The repository contains the project proposal, prototype and final report material, system diagrams, test cases, project schedule, and individual development journals.
-
-- [Source Code Repository](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem)
-- [README and Project Setup](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/master/README.md)
-- [Project Test Cases](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/tree/master/docs)
-- [Project Schedule and Gantt Chart](https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/tree/master/docs)
-
-## Project Team
-
-| Roll Number | Name | Role |
-|---|---|---|
-| 1024160010 | **Arnav Agarwal** | Primary Author |
-| 1024160135 | Aradhya Goyal | Team Member |
-| 1024160025 | Amanjot Kaur Sidhu | Team Member |
-
-**Lab Instructor:** Dr. Jeelani Asif  
-**Course:** UCS503P — Software Engineering Project  
-**Institution:** Thapar Institute of Engineering and Technology, Patiala
-
----
-
-**Project Status:** Prototype
-
-© 2026 Arnav Agarwal, Aradhya Goyal, and Amanjot Kaur Sidhu.
+**Lab instructor** — Dr. Jeelani Asif  
+**Department** — Computer Science and Engineering, Thapar Institute of Engineering and Technology, Patiala
