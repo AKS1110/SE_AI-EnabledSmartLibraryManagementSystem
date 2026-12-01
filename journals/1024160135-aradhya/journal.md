@@ -95,7 +95,7 @@
 
 ---
 
-## Week 13: Full Project Presentation & Final Gantt Chart
+## Final Week: Full Project Presentation & Final Gantt Chart
 
 * **Comprehensive Project Presentation**: Designed and authored the final group presentation covering the complete project lifecycle—from problem motivation and 3-tier system architecture to database engineering, behavioral modeling, and testing—rather than limiting the deck to final-week updates.
 * **Problem-to-Solution Mapping**: Structured the problem statement and solution slides into clearly aligned parts, explicitly mapping each limitation of conventional library systems (passive CRUD storage, rigid keyword friction, and manual admin overhead) to the specific architectural component and AI agent built to resolve it.
