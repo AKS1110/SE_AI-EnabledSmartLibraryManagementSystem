@@ -204,7 +204,7 @@ Learned how database relationships and normalisation influence the reliability o
 
 ---
 
-## Week 10 (Oct 26 – Nov 1): Database Design Finalisation & Frontend Integration
+## Week 10 (Oct 26 – Nov 1): Database Design Finalisation & Integration
 
 ### Objective
 
@@ -214,7 +214,7 @@ Finalise the database entity-relationship design, continue frontend development,
 
 * **ER Diagram Refinement:** Reviewed the relationships between library entities and refined the ER diagram to maintain consistency with the project's database schema.
 * **Entity Relationship Validation:** Checked the relationships involving students, issue records, fines, notifications, and search logs.
-* **Frontend Development:** Continued implementing the frontend interface and integrating UI components with the planned backend API structure.
+* **Development:** Continued implementing the frontend interface and integrating UI components with the planned backend API structure.
 * **Component Integration:** Worked on organizing the student-facing and librarian-facing interface components.
 * **Functional Testing Preparation:** Started preparing test cases for the major system workflows, including authentication, resource searching, issuing, returning, and fine retrieval.
 * **Test Scenario Identification:** Identified normal, invalid-input, and boundary scenarios for functional testing.
@@ -229,7 +229,7 @@ Learned the importance of validating database relationships against actual appli
 
 ---
 
-## Week 11 (Nov 2 – Nov 7): Frontend Refinement & Functional Test Preparation
+## Week 11 (Nov 2 – Nov 7): Refinement & Functional Test Preparation
 
 ### Objective
 
@@ -237,7 +237,7 @@ Continue frontend integration and complete the preparation of functional test ca
 
 ### Work Done
 
-* **Frontend Implementation:** Continued developing and refining the frontend components for the library management interface.
+* **Implementation:** Continued developing and refining the frontend components for the library management interface.
 * **UI Integration:** Worked on connecting the interface structure with the planned backend services and API endpoints.
 * **Student Interface:** Focused on the interface components required for resource discovery, recommendations, and circulation information.
 * **Librarian Interface:** Worked on the interface structure for library administration and monitoring-related information.
@@ -251,3 +251,48 @@ Frontend development and component integration progressed, with the Gantt chart 
 ### What I Learned
 
 Learned that frontend development requires careful coordination between UI components, backend API contracts, and database structures. Also gained experience in preparing systematic functional test cases before full system testing.
+
+---
+
+## Week 12 (Nov 8 – Nov 14): Repository Documentation & GitHub Pages
+
+### Objective
+
+Update the repository README and the GitHub Pages home page to reflect the current state of the Smart Library Management System.
+
+### Work Done
+
+* **README Update:** Revised `README.md` with frontend setup instructions, a walkthrough of the student portal, and links to the project materials.
+* **GitHub Pages Update:** Revised `docs/index.md` to present the system architecture, diagrams, Gantt chart, presentation, and testing status.
+* **Implementation Status:** Documented which features were demonstrated in the prototype and which services were part of the planned design.
+
+### Outcome
+
+Prepared the updated README and GitHub Pages index so readers could run the prototype and find the relevant project materials.
+
+### What I Learned
+
+Learned how to organise documentation for two audiences: developers setting up the project and readers reviewing its design and progress.
+
+---
+
+## Week 13 (Nov 15 – Nov 21): Final Project Report Preparation
+
+### Objective
+
+Prepare the final project report using the prescribed UCS503 format and the team's project materials.
+
+### Work Done
+
+* **Report Preparation:** Compiled the requirements, system design, implementation details, and testing material into the final project report.
+* **Diagrams and Schedule:** Included the completed system diagrams and the week-wise Gantt chart to show the project's design and schedule.
+* **Application Screenshots:** Added screenshots of the student and librarian portals to illustrate resource search, loan and fine tracking, overdue monitoring, and demand analysis.
+* **Testing Documentation:** Recorded prototype observations and retained the execution status listed in the test-case workbook.
+
+### Outcome
+
+Prepared the final report with the diagrams, weekly schedule, application screenshots, and testing documentation required for the end-semester evaluation.
+
+### What I Learned
+
+Learned how to connect requirements, design decisions, and application evidence in a report while distinguishing observed behaviour from planned testing.
