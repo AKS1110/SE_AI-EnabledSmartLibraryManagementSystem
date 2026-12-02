@@ -87,3 +87,21 @@
 
 - Completed the project Gantt Chart by breaking down the upcoming development phase into detailed tasks, milestones, and estimated timelines.
 
+  # Project Journal – AKS1110
+
+### Week 14 (Nov 15 – Nov 21): Backend Integration & System Development
+
+- Worked on reviewing the integration of backend services with the overall Smart Library Management System.
+- Coordinated with teammates to verify the interaction between frontend components, backend APIs, and database operations.
+
+### Week 15 (Nov 22 – Nov 28): System Testing, Documentation & Deployment
+
+- Worked on reviewing the documented test cases for important system functionalities, including intelligent book search, record validation, and library circulation.
+- Reviewed the GitHub Actions workflow for MkDocs and verified the documentation build and deployment process through GitHub Pages.
+
+### Week 16 (Nov 29 – Dec 1): Final Documentation & Project Repository Updates
+
+- Worked on organizing and updating the final project documentation and report files within the GitHub repository.
+- Reviewed the repository structure and made documentation updates to improve clarity and maintain consistency across project deliverables.
+- Reviewed the GitHub Pages deployment workflow and checked the successful execution of the documentation build process.
+
