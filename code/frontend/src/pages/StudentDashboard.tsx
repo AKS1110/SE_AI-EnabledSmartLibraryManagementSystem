@@ -29,9 +29,10 @@ function StudentDashboard({ rollNo }: StudentDashboardProps) {
   const [isAgentOpen, setIsAgentOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  const { loans } = useStudentLoans(rollNo);
+  const { loans, error: loansError } = useStudentLoans(rollNo);
   const { notifications, unreadCount, markAsRead, markAllAsRead } =
     useNotifications(rollNo);
+
   const { activeLoanCount, overdueLoanCount, outstandingFine } =
     getLoanSummary(loans);
 
@@ -256,6 +257,12 @@ function StudentDashboard({ rollNo }: StudentDashboardProps) {
           id="dashboard"
           className="mx-auto max-w-7xl px-5 py-7 sm:px-8"
         >
+          {loansError && (
+            <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+              {loansError}
+            </div>
+          )}
+
           {/* Welcome */}
           <section className="mb-7 scroll-mt-24">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">

@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   Search,
   Sparkles,
@@ -11,7 +11,6 @@ import {
 
 import { useIntelligentSearch } from "../../hooks/useIntelligentSearch";
 import { useStudentLoans } from "../../hooks/useStudentLoans";
-import { formatLongDate } from "../../utils/loanRules";
 import StatusBadge from "../common/StatusBadge";
 
 interface SearchPanelProps {
@@ -21,28 +20,21 @@ interface SearchPanelProps {
 function SearchPanel({ rollNo }: SearchPanelProps) {
   const { query, setQuery, result, loading, error, search } =
     useIntelligentSearch(rollNo);
+  const { issueBook } = useStudentLoans(rollNo);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [borrowingId, setBorrowingId] = useState<number | null>(null);
 
-  const { loans, issueAsset } = useStudentLoans(rollNo);
+  // The backend sends the catalogue book id in asset_id.
+  const handleBorrow = async (bookId: number, title: string) => {
+    setBorrowingId(bookId);
+    setNotice(null);
 
-  // Live availability: a copy this student has borrowed is off the shelf,
-  // and returning it puts it back.
-  const matchedBooks = (result?.results ?? []).map((book) => {
-    const myLoan = loans.find(
-      (loan) => loan.Asset_Name === book.title && loan.Status !== "RETURNED",
-    );
+    const outcome = await issueBook(bookId, title);
+    setNotice({ ok: outcome.ok, text: outcome.message });
 
-    return {
-      ...book,
-      myLoan,
-      availableCopies: Math.max(book.available_copies - (myLoan ? 1 : 0), 0),
-    };
-  });
-
-  // Searches like "available AI books" hide books with no copies left
-  // (but keep any book the student has just borrowed).
-  const books = result?.is_available_request
-    ? matchedBooks.filter((book) => book.availableCopies > 0 || book.myLoan)
-    : matchedBooks;
+    if (outcome.ok) await search(query); // refresh availability counts
+    setBorrowingId(null);
+  };
 
   const prompts = [
     "Find available AI books",
@@ -82,8 +74,9 @@ function SearchPanel({ rollNo }: SearchPanelProps) {
               </h2>
 
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
-                Search by subject, title or author, or ask for what you can
-                borrow right now.
+                Search naturally. Ask about books, subjects, authors, or
+                availability and let the intelligent search find relevant
+                resources.
               </p>
             </div>
 
@@ -98,7 +91,7 @@ function SearchPanel({ rollNo }: SearchPanelProps) {
                     Search mode
                   </p>
                   <p className="text-xs font-semibold text-slate-200">
-                    {result?.used_ai ? "AI + Catalog" : "Catalog search"}
+                    AI + Catalog
                   </p>
                 </div>
               </div>
@@ -109,7 +102,10 @@ function SearchPanel({ rollNo }: SearchPanelProps) {
           <form onSubmit={handleSubmit} className="mt-7">
             <div className="flex flex-col rounded-2xl bg-white p-2 shadow-2xl sm:flex-row">
               <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
-                <Search size={20} className="shrink-0 text-slate-400" />
+                <Search
+                  size={20}
+                  className="shrink-0 text-slate-400"
+                />
 
                 <input
                   type="text"
@@ -175,14 +171,12 @@ function SearchPanel({ rollNo }: SearchPanelProps) {
           {/* AI interpretation */}
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50/70 p-4">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              {result.used_ai ? <Sparkles size={17} /> : <Search size={17} />}
+              <Sparkles size={17} />
             </div>
 
             <div className="min-w-0">
               <p className="text-sm font-semibold text-indigo-950">
-                {result.used_ai
-                  ? "AI understood your request"
-                  : "How your search was read"}
+                AI understood your request
               </p>
 
               <p className="mt-1 text-sm leading-5 text-indigo-700">
@@ -198,116 +192,98 @@ function SearchPanel({ rollNo }: SearchPanelProps) {
             </div>
           </div>
 
-          {/* No matches */}
-          {books.length === 0 && (
-            <div className="rounded-xl border border-dashed border-slate-200 px-4 py-10 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100">
-                <Search size={20} className="text-slate-400" />
-              </div>
-
-              <p className="mt-3 text-sm font-semibold text-slate-700">
-                No matching resources
-              </p>
+          {/* Result heading */}
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <h3 className="text-base font-bold text-slate-900">
+                Recommended Resources
+              </h3>
 
               <p className="mt-1 text-xs text-slate-500">
-                {matchedBooks.length > 0
-                  ? "Everything that matches your search is currently checked out."
-                  : "Try a different subject, title or author."}
+                Showing {result.results.length} relevant resources from the
+                catalog
               </p>
             </div>
-          )}
 
-          {/* Result heading */}
-          {books.length > 0 && (
-            <div className="mb-4 flex items-end justify-between gap-4">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Recommended Resources
-                </h3>
-
-                <p className="mt-1 text-xs text-slate-500">
-                  Showing {books.length} relevant resources from the catalog
-                </p>
-              </div>
-
-              <div className="hidden items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 sm:flex">
-                <BookOpen size={14} className="text-slate-500" />
-                <span className="text-xs font-medium text-slate-600">
-                  Live catalog results
-                </span>
-              </div>
+            <div className="hidden items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 sm:flex">
+              <BookOpen size={14} className="text-slate-500" />
+              <span className="text-xs font-medium text-slate-600">
+                Live catalog results
+              </span>
             </div>
+          </div>
+
+          {notice && (
+            <p
+              className={`mb-3 rounded-lg px-3 py-2 text-xs font-semibold ${
+                notice.ok ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
+              }`}
+            >
+              {notice.text}
+            </p>
           )}
 
           {/* Results */}
-          {books.length > 0 && (
-            <div className="space-y-2.5">
-              {books.map((book, index) => (
-                <div
-                  key={book.asset_id}
-                  className="group rounded-xl border border-slate-200 bg-white p-4 transition hover:border-indigo-200 hover:bg-slate-50"
-                >
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex min-w-0 items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500 transition group-hover:bg-indigo-50 group-hover:text-indigo-600">
-                        {index + 1}
-                      </div>
-
-                      <div className="min-w-0">
-                        <h4 className="font-semibold text-slate-900">
-                          {book.title}
-                        </h4>
-
-                        <p className="mt-1 text-xs text-slate-500">
-                          {book.publisher ?? "Library Collection"}
-                        </p>
-
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          {book.category && (
-                            <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">
-                              {book.category}
-                            </span>
-                          )}
-
-                          <span className="text-[11px] text-slate-400">
-                            {book.availableCopies} of {book.total_copies} copies
-                            available
-                          </span>
-                        </div>
-                      </div>
+          <div className="space-y-2.5">
+            {result.results.map((book, index) => (
+              <div
+                key={book.asset_id}
+                className="group rounded-xl border border-slate-200 bg-white p-4 transition hover:border-indigo-200 hover:bg-slate-50"
+              >
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500 transition group-hover:bg-indigo-50 group-hover:text-indigo-600">
+                      {index + 1}
                     </div>
 
-                    <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
-                      <StatusBadge
-                        status={
-                          book.availableCopies > 0 ? "AVAILABLE" : "UNAVAILABLE"
-                        }
-                      />
+                    <div className="min-w-0">
+                      <h4 className="font-semibold text-slate-900">
+                        {book.title}
+                      </h4>
 
-                      {book.myLoan ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600">
-                          <CheckCircle2 size={12} />
-                          Borrowed · due {formatLongDate(book.myLoan.Due_Date)}
+                      <p className="mt-1 text-xs text-slate-500">
+                        {book.publisher ?? "Library Collection"}
+                      </p>
+
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        {book.category && (
+                          <span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">
+                            {book.category}
+                          </span>
+                        )}
+
+                        <span className="text-[11px] text-slate-400">
+                          {book.available_copies} of {book.total_copies} copies
+                          available
                         </span>
-                      ) : book.availableCopies > 0 ? (
-                        <button
-                          type="button"
-                          onClick={() => issueAsset(book.title)}
-                          className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
-                        >
-                          Borrow
-                        </button>
-                      ) : (
-                        <span className="text-[11px] font-medium text-slate-400">
-                          No copies left
-                        </span>
-                      )}
+                      </div>
                     </div>
                   </div>
+
+                  <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
+                    <StatusBadge
+                      status={
+                        book.available_copies > 0
+                          ? "AVAILABLE"
+                          : "UNAVAILABLE"
+                      }
+                    />
+
+                    {book.available_copies > 0 && (
+                      <button
+                        type="button"
+                        disabled={borrowingId === book.asset_id}
+                        onClick={() => handleBorrow(book.asset_id, book.title)}
+                        className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                      >
+                        {borrowingId === book.asset_id ? "Issuing..." : "Borrow"}
+                      </button>
+                    )}
+                  </div>
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

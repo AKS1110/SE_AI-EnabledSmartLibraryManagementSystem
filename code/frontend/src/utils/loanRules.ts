@@ -41,6 +41,13 @@ function getDateTimestamp(dateString: string): number {
   return Date.UTC(year, month - 1, day);
 }
 
+// Whole calendar days from today until a YYYY-MM-DD date (negative if past).
+export function daysUntil(dateString: string): number {
+  const today = getDateTimestamp(formatDate(new Date()));
+
+  return Math.round((getDateTimestamp(dateString) - today) / MS_PER_DAY);
+}
+
 // Works out overdue days, fine, status and paid status for one loan.
 export function calculateLoanDetails(loan: MockLoan): MockLoan {
   const today = formatDate(new Date());

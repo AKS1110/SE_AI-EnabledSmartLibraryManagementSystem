@@ -1,17 +1,14 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useState,
   type ReactNode,
 } from "react";
 
-import { mockLoans } from "../mockData/mockData";
+import { api, errorMessage } from "../api";
 import type { MockLoan } from "../mockData/mockData";
-import {
-  LOAN_PERIOD_DAYS,
-  calculateLoanDetails,
-  formatDate,
-} from "../utils/loanRules";
+import { formatDate } from "../utils/loanRules";
 
 // One thing a student did: used to create "borrowed / returned / paid"
 // notifications.
@@ -25,17 +22,18 @@ export interface LoanEvent {
   fineAmount?: number;
 }
 
-interface LoansState {
-  loans: MockLoan[];
-  events: LoanEvent[];
+export interface ActionResult {
+  ok: boolean;
+  message: string;
 }
 
 interface StudentLoansContextType {
   loans: MockLoan[];
   events: LoanEvent[];
-  issueAsset: (rollNo: string, assetName: string) => void;
-  returnAsset: (issueId: number) => void;
-  payFine: (issueId: number) => void;
+  error: string;
+  issueBook: (bookId: number, title: string) => Promise<ActionResult>;
+  returnAsset: (issueId: number) => Promise<void>;
+  payFine: (issueId: number) => Promise<void>;
 }
 
 const StudentLoansContext =
@@ -48,149 +46,117 @@ function newEventId(kind: LoanEvent["kind"]): string {
 }
 
 export function StudentLoansProvider({
+  rollNo,
   children,
 }: {
+  rollNo: string;
   children: ReactNode;
 }) {
-  // Loans and the activity log change together, so they live in one state.
-  const [state, setState] = useState<LoansState>({
-    loans: mockLoans,
-    events: [],
-  });
+  const [loans, setLoans] = useState<MockLoan[]>([]);
+  const [events, setEvents] = useState<LoanEvent[]>([]);
+  const [error, setError] = useState("");
 
-  const issueAsset = (rollNo: string, assetName: string) => {
-    const issueDate = new Date();
+  const loadLoans = async () => {
+    const data = await api<MockLoan[]>(`/api/students/${rollNo}/loans`);
+    setLoans(data);
+    setError("");
+  };
 
-    const dueDate = new Date(issueDate);
-    dueDate.setDate(dueDate.getDate() + LOAN_PERIOD_DAYS);
+  useEffect(() => {
+    let active = true;
 
-    const newLoan: MockLoan = {
-      Issue_Id: Date.now(),
-      Roll_No: rollNo,
-      Asset_Name: assetName,
-      Issue_Date: formatDate(issueDate),
-      Due_Date: formatDate(dueDate),
-      Return_Date: null,
-      Status: "ISSUED",
-      Overdue_Days: 0,
-      Fine_Amount: 0,
-      Paid_Status: null,
+    api<MockLoan[]>(`/api/students/${rollNo}/loans`)
+      .then((data) => {
+        if (active) {
+          setLoans(data);
+          setError("");
+        }
+      })
+      .catch((e) => {
+        if (active) setError(errorMessage(e));
+      });
+
+    return () => {
+      active = false;
     };
+  }, [rollNo]);
 
-    setState((current) => {
-      // A student cannot borrow a second copy of a book they still hold.
-      const alreadyBorrowed = current.loans.some(
-        (loan) =>
-          loan.Roll_No === rollNo &&
-          loan.Asset_Name === assetName &&
-          loan.Status !== "RETURNED"
-      );
-
-      if (alreadyBorrowed) {
-        return current;
-      }
-
-      return {
-        loans: [...current.loans, newLoan],
-        events: [
-          ...current.events,
-          {
-            id: newEventId("BORROWED"),
-            Roll_No: rollNo,
-            kind: "BORROWED",
-            assetName,
-            date: newLoan.Issue_Date,
-            dueDate: newLoan.Due_Date,
-          },
-        ],
-      };
-    });
+  const addEvent = (event: Omit<LoanEvent, "id" | "Roll_No">) => {
+    setEvents((current) => [
+      ...current,
+      { ...event, id: newEventId(event.kind), Roll_No: rollNo },
+    ]);
   };
 
-  const returnAsset = (issueId: number) => {
-    const returnDate = formatDate(new Date());
-
-    setState((current) => {
-      const loan = current.loans.find(
-        (item) => item.Issue_Id === issueId && item.Status !== "RETURNED"
+  const issueBook = async (
+    bookId: number,
+    title: string
+  ): Promise<ActionResult> => {
+    try {
+      const issued = await api<{ due_date: string }>(
+        "/api/circulation/issue",
+        {
+          method: "POST",
+          body: JSON.stringify({ roll_no: rollNo, book_id: bookId }),
+        }
       );
 
-      if (!loan) {
-        return current;
-      }
+      await loadLoans();
+      addEvent({
+        kind: "BORROWED",
+        assetName: title,
+        date: formatDate(new Date()),
+        dueDate: issued.due_date,
+      });
 
-      const returnedLoan: MockLoan = {
-        ...loan,
-        Status: "RETURNED",
-        Return_Date: returnDate,
-      };
-
-      return {
-        loans: current.loans.map((item) =>
-          item.Issue_Id === issueId ? returnedLoan : item
-        ),
-        events: [
-          ...current.events,
-          {
-            id: newEventId("RETURNED"),
-            Roll_No: loan.Roll_No,
-            kind: "RETURNED",
-            assetName: loan.Asset_Name,
-            date: returnDate,
-            fineAmount: calculateLoanDetails(returnedLoan).Fine_Amount,
-          },
-        ],
-      };
-    });
+      return { ok: true, message: "Resource issued successfully" };
+    } catch (e) {
+      return { ok: false, message: errorMessage(e) };
+    }
   };
 
-  // Marks the fine of a returned loan as paid.
-  const payFine = (issueId: number) => {
-    setState((current) => {
-      const loan = current.loans.find(
-        (item) => item.Issue_Id === issueId && item.Status === "RETURNED"
+  const returnAsset = async (issueId: number) => {
+    const loan = loans.find((item) => item.Issue_Id === issueId);
+
+    try {
+      const result = await api<{ fine: number }>(
+        `/api/circulation/return/${issueId}`,
+        { method: "POST" }
       );
 
-      if (!loan) {
-        return current;
-      }
+      await loadLoans();
+      addEvent({
+        kind: "RETURNED",
+        assetName: loan?.Asset_Name ?? "the book",
+        date: formatDate(new Date()),
+        fineAmount: result.fine,
+      });
+    } catch (e) {
+      window.alert(errorMessage(e));
+    }
+  };
 
-      const details = calculateLoanDetails(loan);
+  const payFine = async (issueId: number) => {
+    const loan = loans.find((item) => item.Issue_Id === issueId);
 
-      if (details.Fine_Amount === 0 || details.Paid_Status === "PAID") {
-        return current;
-      }
+    try {
+      await api(`/api/fines/${issueId}/pay`, { method: "POST" });
 
-      const paidLoan: MockLoan = { ...loan, Paid_Status: "PAID" };
-
-      return {
-        loans: current.loans.map((item) =>
-          item.Issue_Id === issueId ? paidLoan : item
-        ),
-        events: [
-          ...current.events,
-          {
-            id: newEventId("FINE_PAID"),
-            Roll_No: loan.Roll_No,
-            kind: "FINE_PAID",
-            assetName: loan.Asset_Name,
-            date: formatDate(new Date()),
-            fineAmount: details.Fine_Amount,
-          },
-        ],
-      };
-    });
+      await loadLoans();
+      addEvent({
+        kind: "FINE_PAID",
+        assetName: loan?.Asset_Name ?? "the book",
+        date: formatDate(new Date()),
+        fineAmount: loan?.Fine_Amount ?? 0,
+      });
+    } catch (e) {
+      window.alert(errorMessage(e));
+    }
   };
 
   return (
     <StudentLoansContext.Provider
-      value={{
-        loans: state.loans,
-        events: state.events,
-        issueAsset,
-        returnAsset,
-        payFine,
-      }}
+      value={{ loans, events, error, issueBook, returnAsset, payFine }}
     >
       {children}
     </StudentLoansContext.Provider>
@@ -208,17 +174,8 @@ export function useStudentLoans(rollNo: string) {
   }
 
   return {
-    loans: context.loans
-      .filter((loan) => loan.Roll_No === rollNo)
-      .map(calculateLoanDetails),
-
+    ...context,
+    loans: context.loans.filter((loan) => loan.Roll_No === rollNo),
     events: context.events.filter((event) => event.Roll_No === rollNo),
-
-    issueAsset: (assetName: string) =>
-      context.issueAsset(rollNo, assetName),
-
-    returnAsset: context.returnAsset,
-
-    payFine: context.payFine,
   };
 }
