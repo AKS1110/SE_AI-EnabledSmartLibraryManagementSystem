@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   Search,
   Sparkles,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { useIntelligentSearch } from "../../hooks/useIntelligentSearch";
+import { useStudentLoans } from "../../hooks/useStudentLoans";
 import StatusBadge from "../common/StatusBadge";
 
 interface SearchPanelProps {
@@ -19,6 +20,21 @@ interface SearchPanelProps {
 function SearchPanel({ rollNo }: SearchPanelProps) {
   const { query, setQuery, result, loading, error, search } =
     useIntelligentSearch(rollNo);
+  const { issueBook } = useStudentLoans(rollNo);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [borrowingId, setBorrowingId] = useState<number | null>(null);
+
+  // The backend sends the catalogue book id in asset_id.
+  const handleBorrow = async (bookId: number, title: string) => {
+    setBorrowingId(bookId);
+    setNotice(null);
+
+    const outcome = await issueBook(bookId, title);
+    setNotice({ ok: outcome.ok, text: outcome.message });
+
+    if (outcome.ok) await search(query); // refresh availability counts
+    setBorrowingId(null);
+  };
 
   const prompts = [
     "Find available AI books",
@@ -197,6 +213,16 @@ function SearchPanel({ rollNo }: SearchPanelProps) {
             </div>
           </div>
 
+          {notice && (
+            <p
+              className={`mb-3 rounded-lg px-3 py-2 text-xs font-semibold ${
+                notice.ok ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
+              }`}
+            >
+              {notice.text}
+            </p>
+          )}
+
           {/* Results */}
           <div className="space-y-2.5">
             {result.results.map((book, index) => (
@@ -244,9 +270,14 @@ function SearchPanel({ rollNo }: SearchPanelProps) {
                     />
 
                     {book.available_copies > 0 && (
-                      <span className="text-[11px] font-medium text-green-600">
-                        Ready to borrow
-                      </span>
+                      <button
+                        type="button"
+                        disabled={borrowingId === book.asset_id}
+                        onClick={() => handleBorrow(book.asset_id, book.title)}
+                        className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                      >
+                        {borrowingId === book.asset_id ? "Issuing..." : "Borrow"}
+                      </button>
                     )}
                   </div>
                 </div>

@@ -53,7 +53,7 @@ VALUES
 (6, 'AVAILABLE', 'Shelf E2'),
 
 (7, 'AVAILABLE', 'Shelf F1'),
-(7, 'ISSUED', 'Shelf F1'),
+(7, 'AVAILABLE', 'Shelf F1'),
 
 (8, 'AVAILABLE', 'Shelf D2'),
 
@@ -61,7 +61,7 @@ VALUES
 (9, 'AVAILABLE', 'Shelf G1'),
 
 (10, 'AVAILABLE', 'Shelf H1'),
-(10, 'ISSUED', 'Shelf H1');
+(10, 'AVAILABLE', 'Shelf H1');
 
 -- =========================
 -- LOANS
@@ -83,8 +83,8 @@ VALUES
 INSERT INTO fines
 (issue_id, days_late, amount, paid_status, payment_date)
 VALUES
-(1, 1, 10.00, 'UNPAID', NULL),
-(3, 6, 60.00, 'UNPAID', NULL);
+(1, 1, 5.00, 'UNPAID', NULL),
+(3, 6, 30.00, 'UNPAID', NULL);
 
 -- =========================
 -- NOTIFICATIONS
@@ -98,7 +98,7 @@ VALUES
  FALSE),
 
 (1, 'FINE', 'Outstanding Fine',
- 'You currently have an unpaid library fine of Rs. 10.00.',
+ 'You currently have an unpaid library fine of Rs. 5.00.',
  FALSE),
 
 (2, 'REMINDER', 'Return Reminder',

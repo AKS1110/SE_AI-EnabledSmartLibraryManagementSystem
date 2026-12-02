@@ -2,7 +2,7 @@ import type { MockLoan } from "../mockData/mockData";
 
 // The library's loan rules. Change them here and the whole app follows.
 export const LOAN_PERIOD_DAYS = 14;
-export const FINE_PER_DAY = 2;
+export const FINE_PER_DAY = 5;
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -39,6 +39,13 @@ function getDateTimestamp(dateString: string): number {
   const [year, month, day] = dateString.split("-").map(Number);
 
   return Date.UTC(year, month - 1, day);
+}
+
+// Whole calendar days from today until a YYYY-MM-DD date (negative if past).
+export function daysUntil(dateString: string): number {
+  const today = getDateTimestamp(formatDate(new Date()));
+
+  return Math.round((getDateTimestamp(dateString) - today) / MS_PER_DAY);
 }
 
 // Works out overdue days, fine, status and paid status for one loan.

@@ -3,7 +3,7 @@ import { StudentLoansProvider } from "./hooks/useStudentLoans";
 
 function App() {
   return (
-    <StudentLoansProvider>
+    <StudentLoansProvider rollNo="1024160010">
       <StudentDashboard rollNo="1024160010" />
     </StudentLoansProvider>
   );
