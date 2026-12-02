@@ -1,0 +1,408 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm]{geometry}
+\usepackage{fontspec,graphicx,tabularx,array,booktabs}
+\IfFileExists{pdflscape.sty}{\usepackage{pdflscape}}{\usepackage{lscape}}
+\usepackage[hidelinks]{hyperref}
+\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}}
+\IfFontExistsTF{DejaVu Sans}{\newfontfamily\rupeefont{DejaVu Sans}\newcommand{\rupee}{{\rupeefont ₹}}}{\newcommand{\rupee}{Rs.\,}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setcounter{tocdepth}{3}
+\renewcommand{\contentsname}{Table of contents}
+\newcommand{\reportheading}[3]{\par\medskip\phantomsection{\fontsize{#1}{#1}\selectfont\bfseries #3\par}\ifx\relax#2\relax\else\addcontentsline{toc}{#2}{#3}\fi\nobreak\smallskip}
+\newcommand{\reportcaption}[1]{\par{\centering\small #1\par}\smallskip}
+\begin{document}
+\begin{titlepage}
+\begin{flushright}
+\small UCS503 -- Software Engineering Lab
+\end{flushright}
+\vspace*{8mm}
+\centering
+
+{\Large\bfseries AI-ENABLED SMART LIBRARY MANAGEMENT AND RESOURCE RECOMMENDATION SYSTEM\par}
+{\large\bfseries UCS503 Software Engineering Project Report\par}
+{\large\bfseries End-Semester Evaluation\par}
+\vspace{8mm}
+{Submitted by\par}
+{(1024160010) Arnav Agarwal\par}
+{(1024160135) Aradhya Goyal\par}
+{(1024160025) Amanjot Kaur Sidhu\par}
+\vspace{8mm}
+{B.E. Third Year, Computer Science and Engineering\par}
+{Group No.  \_\_\_\_7\_\_\_\_\_\_\par}
+\vspace{8mm}
+{Submitted to\par}
+{Dr. Jeelani Asif\par}
+\medskip \includegraphics[width=32mm,height=32mm,keepaspectratio]{figures/image1.jpg}\par\medskip
+\vspace{8mm}
+{Computer Science and Engineering Department\par}
+{Thapar Institute of Engineering and Technology, Patiala\par}
+{December 2026\par}
+\end{titlepage}\setcounter{page}{2}\tableofcontents\clearpage
+\reportheading{16}{section}{1  Project selection phase}
+\reportheading{14}{subsection}{1.1  Software bid}
+A student who knows the title of a book needs a quick shelf check. A student starting a course project may know only the topic. We propose a campus library service that handles both requests and tells the student which copies can be borrowed. The same circulation records give librarians a basis for collecting returns, calculating fines and deciding which titles need additional copies. [1, 2]
+
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.4799\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.5201\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Bid element} & \textbf{Proposed deliverable} \\\midrule
+Users and sponsor & Students use the portal for discovery and account enquiries. Library staff maintain records and administer circulation. The academic deliverable is the UCS503 project at TIET. \\
+Delivery approach & Build the catalogue and circulation model first. Add availability-aware discovery, batch validation and scheduled monitoring through controlled application services. \\
+Resources and feasibility & A three-member team can develop the portal locally with React and MySQL. The design adds a Python service and optional model-provider access. Keyword search provides a fallback when that provider is unavailable. \\
+Acceptance basis & Demonstrate the student workflow, inspect the relational schema, and compare integrated results with the seven functional cases and the performance targets in Section 5. \\
+\bottomrule\end{tabularx}\par}
+\reportheading{14}{subsection}{1.2  Project overview}
+The design gives each title a catalogue record and each physical copy its own identity. A student borrows one copy. Other copies can remain available, and the due date and fine belong to that student’s loan. This distinction connects a search result to the transaction the librarian must record.
+
+The end-semester prototype demonstrates the student dashboard, catalogue matching, returns, fine settlement and notification reading in the browser. The repository also supplies the MySQL schema and sample records. The FastAPI service, model-assisted interpretation, bulk imports and scheduled monitoring constitute the planned integration layer. [3–6]
+
+\begin{landscape}
+\reportheading{14}{subsection}{1.3  Project schedule and Gantt chart}
+The project narrowed from campus management to library services in August. System modelling overlapped with repository setup. In October and November the team refined the ER model, reviewed the circulation sequence and wrote the functional test cases. The final week brought the Gantt chart and group presentation together. [2, 5, 7, 10]
+
+\par{\centering \includegraphics[width=\linewidth,height=83mm,keepaspectratio]{figures/image2.png}\par}
+\reportcaption{Figure 1.1. Team Gantt chart, including task dates, progress entries and the mid-semester test interval.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/gantt_chart-LibraryMgmtSystem.pdf}{Full-size original}}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.6400\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.3600\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Phase} & \textbf{Scheduled work} \\\midrule
+1–3 · August to early September & Scope and proposal, use cases and DFDs, repository setup, MkDocs deployment and schedule tracking. \\
+4 · October to early November & Activity, class, sequence and ER models, student interface development, and functional test design. \\
+5 · 22 November–1 December & Deployment and collaboration models, dashboard changes, SQL schema, presentation and submission review. \\
+\bottomrule\end{tabularx}\par}
+\end{landscape}
+\reportheading{16}{section}{2  Analysis phase}
+\reportheading{14}{subsection}{2.1  Use cases}
+\reportheading{12}{subsubsection}{2.1.1  Use-case diagram}
+Students search the catalogue, check loans, view fines and read notices. Librarians maintain resource and member records and review usage. The three supporting agents interpret discovery requests, check imported records and identify overdue or high-demand resources. The diagram uses the earlier labels Campus Intelligence, Student Onboarding, and Monitoring and Notification for these roles. [3, 4]
+
+\par{\centering \includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figures/image3.png}\par}
+\reportcaption{Figure 2.1. Human actors and supporting agents in the library system.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams/Use\%20Case\%20Diagram/Use\%20Case\%20Diagram.png}{Full-size original}}
+\clearpage
+\reportheading{14}{subsection}{2.1.2  Use-case templates}
+\reportheading{12}{}{UC-01  ·  Find a resource}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.4300\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.5700\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Field} & \textbf{Use-case specification} \\\midrule
+Actor and trigger & A student enters a known title, author or ISBN, or describes a learning need. \\
+Preconditions & The catalogue contains titles and copy records. The service can read their circulation status. \\
+Main flow & 1. Classify the request as a known item or a topic. 2. Look up the known item directly, or extract terms and rank candidates. 3. Check copy availability. 4. Display titles and counts and record the query type. \\
+Alternate flow & If interpretation fails, try keyword lookup. If no suitable copy is available, show the availability outcome. \\
+Postcondition & The student can distinguish a matching title from a borrowable copy. No loan has been created. \\
+Verification & TC-02A covers discovery. TC-02B distinguishes a specific title from an open-ended request. \\
+\bottomrule\end{tabularx}\par}
+\reportheading{12}{}{UC-02  ·  Issue or return a copy}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.4300\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.5700\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Field} & \textbf{Use-case specification} \\\midrule
+Actor and trigger & An eligible member requests a copy, or a librarian receives a returned copy. \\
+Preconditions & Issue requires an eligible student and an available copy. Return requires an open loan for that copy. \\
+Main flow & On issue, validate the member and copy, assign a due date, save the loan and update copy status. On return, record the return date, release the copy and calculate any fine. \\
+Alternate flow & Reject an unavailable copy. A return on or before the due date incurs zero late days. A late return fixes the charge at the return date. \\
+Postcondition & The stored loan and copy agree. The member account shows any unpaid fine. \\
+Verification & TC-01A and TC-01B check issue and on-time return. TC-04A checks an overdue loan. \\
+\bottomrule\end{tabularx}\par}
+\clearpage
+\reportheading{14}{}{Use-case templates (continued)}
+\reportheading{12}{}{UC-03  ·  Import member records}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.4300\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.5700\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Field} & \textbf{Use-case specification} \\\midrule
+Actor and trigger & A librarian submits a structured batch for onboarding. \\
+Preconditions & The staff member has import permission. Existing identifiers are available for comparison. \\
+Main flow & 1. Validate required fields. 2. Check roll numbers against existing records. 3. Flag ambiguous near-matches for review. 4. Insert accepted records through the backend and return counts. \\
+Alternate flow & Keep a duplicate or malformed row out of the accepted set. Return the reason so the librarian can resolve it. \\
+Postcondition & Accepted students have unique identifiers. Flagged entries remain available for staff review. \\
+Verification & TC-03 supplies three input rows, including one duplicate roll number. \\
+\bottomrule\end{tabularx}\par}
+\reportheading{12}{}{UC-04  ·  Monitor overdue loans and demand}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.4300\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.5700\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Field} & \textbf{Use-case specification} \\\midrule
+Actor and trigger & A scheduled job or an authorised librarian starts a monitoring run. \\
+Preconditions & Loan dates, return status, the applicable fine rate and catalogue stock are available. \\
+Main flow & Inspect active loans, calculate late days, update each applicable fine and queue a reminder. For acquisition review, compare recent demand with available copies. \\
+Alternate flow & Skip returned and on-time loans in the overdue scan. Re-running the scan should update the applicable assessment without duplicating the charge. \\
+Postcondition & Librarians can inspect overdue cases and acquisition candidates. Students can see relevant account notices. \\
+Verification & TC-04A checks a dated loan and charge. TC-04B checks a high-demand title with one available copy. \\
+\bottomrule\end{tabularx}\par}
+\clearpage
+\reportheading{14}{subsection}{2.2  Activity and swimlane diagram}
+The swimlanes trace one visit from a learning question to a possible loan. The browser forwards the request. The application validates it, asks for search terms when needed, and checks the catalogue and circulation records before returning ranked results. The student decides whether to borrow. [3, 8]
+
+\par{\centering \includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figures/image4.png}\par}
+\reportcaption{Figure 2.2. Search, review and borrowing across the student, browser, API, agent, database and librarian lanes.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams/Swimlane\%20Diagram/SwimLane_Diagram.png}{Full-size original}}
+\reportheading{12}{}{The borrowing decision}
+If the student ends the search, no copy changes hands. Selecting a resource sends a borrowing request to the application. The application must check the copy again before writing the loan because another student may have borrowed it since the results were displayed. Search logging separately gives the librarian evidence of unmet demand.
+
+\clearpage
+\reportheading{14}{subsection}{2.3  Data flow diagrams}
+\reportheading{12}{subsubsection}{2.3.1  Level 0 · System context}
+At Level 0 the library system is a single process. The student supplies a search, account enquiry or resource request. The system returns availability, recommendations, fines or notices. The librarian supplies catalogue changes and receives reports. Three specialised agents exchange search terms, onboarding data and monitoring events with the system. [3, 8]
+
+\par{\centering \includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figures/image5.png}\par}
+\reportcaption{Figure 2.3. Context boundary and exchanges with the five external actors.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams/Data\%20Flow\%20Diagrams/DFD_Level0.png}{Full-size original}}
+\reportheading{12}{}{Information crossing the boundary}
+A resource enquiry can be answered with catalogue and circulation data. A catalogue update or record import changes stored information and therefore requires staff authority. The distinction determines which operations each actor can initiate.
+
+\clearpage
+\reportheading{12}{subsubsection}{2.3.2  Level 1 · System processes}
+The context process expands into search and assistance, records and resource management, circulation and fine tracking, and monitoring and alerts. The data stores connect these processes. An issue recorded by circulation supplies the due date that monitoring later evaluates. [3, 8]
+
+\par{\centering \includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figures/image6.png}\par}
+\reportcaption{Figure 2.4. Level 1 decomposition, from intelligent assistance to circulation and notifications.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams/Data\%20Flow\%20Diagrams/DFD_Level1.png}{Full-size original}}
+\clearpage
+\reportheading{12}{subsubsection}{2.3.3  Level 2 · Intelligent search}
+The search subsystem separates query interpretation from retrieval. The first process extracts an intent or a set of keywords. The recommendation process can add context and filters. The catalogue process retrieves matching records, ranks the candidates and returns results to the student. [3, 8]
+
+\par{\centering \includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figures/image7.png}\par}
+\reportcaption{Figure 2.5. Query parsing, catalogue retrieval and contextual recommendation.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams/Data\%20Flow\%20Diagrams/Level_2_DFD.png}{Full-size original}}
+\reportheading{12}{}{Example request}
+For “Find beginner friendly books on Machine Learning”, the topic guides retrieval and the copy records determine availability. A request for a specific title follows the direct lookup path specified in the final presentation. Section 4 shows how the browser prototype currently matches terms against its sample catalogue.
+
+\clearpage
+\reportheading{14}{subsection}{2.4  Software requirements specification (IEEE format)}
+\reportheading{12}{}{1. Introduction}
+Purpose and scope. The system shall support discovery, circulation, member onboarding and library monitoring for an academic library. Students need title-level discovery and account information. Librarians need copy-level stock, authoritative transactions and a means to review flagged records. This specification defines the intended integrated system. [1–5]
+
+\reportheading{12}{}{2. Overall description}
+The web client presents student and staff workflows. The application service owns validation, authorisation and transaction rules. MySQL stores the catalogue and circulation history. A library intelligence service may supply search terms through controlled tools. The database provides the facts used to determine stock, overdue days and balances.
+
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.5799\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.4201\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Term} & \textbf{Meaning in this project} \\\midrule
+Title and copy & A book is a catalogue title. An asset is one physical copy, with its own identifier, shelf location and status. \\
+Loan and outstanding fine & A loan records the member, copy and dates. An outstanding fine is a positive assessed amount that remains unpaid. \\
+Demand & Searches or borrowing activity for a resource over a defined period, considered together with available stock. \\
+\bottomrule\end{tabularx}\par}
+\reportheading{12}{}{3. External interfaces and constraints}
+Students use a browser to search and view their accounts. Staff require an import and administration interface. The planned REST interfaces accept a search request or import batch and return structured results or validation errors. The monitoring interface accepts scheduled or authorised staff requests. The database interface must keep related circulation updates atomic.
+
+The design assumes valid institutional identifiers, a defined loan policy and a consistent calendar date. A model-service failure should leave direct catalogue lookup available. Only the application service may approve transactions or commit a staff import.
+
+\clearpage
+\reportheading{14}{}{Software requirements specification (continued)}
+\reportheading{12}{}{4. Functional requirements}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.3900\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.8901\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.7199\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{ID} & \textbf{The integrated system shall…} & \textbf{Verification} \\\midrule
+FR-01 & Retrieve a known title, author or ISBN and show its copy availability. & TC-02B \\
+FR-02 & Interpret a topic request, return ranked catalogue matches with availability and log the search. & TC-02A, TC-02B \\
+FR-03 & Validate member eligibility and copy status, then record the issue and due date as one transaction. & TC-01A \\
+FR-04 & Close a loan on return, update the copy and assess any late days against the due date. & TC-01B, TC-04A \\
+FR-05 & Validate a member import, flag likely duplicates and report the accepted and flagged counts. & TC-03 \\
+FR-06 & Detect overdue active loans, update the fine and queue a member notification. & TC-04A \\
+FR-07 & Identify high-demand resources with low availability for librarian acquisition review. & TC-04B \\
+\bottomrule\end{tabularx}\par}
+\reportheading{12}{}{5. Quality requirements and acceptance measures}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.5199\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.4801\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Attribute} & \textbf{Acceptance target or rule} \\\midrule
+Discovery and latency & Locate a suitable resource in \(\leq\)10 s. Target median response time for common non-AI API requests is \(\leq\)500 ms. The final slides give a separate <100 ms target for direct lookup. \\
+Accuracy and coverage & Target \(\geq\)90\% precision for flagged duplicates, \(\geq\)99\% coverage of known overdue loans and \(\geq\)90\% accuracy for acquisition recommendations against predefined demand thresholds. \\
+Access and integrity & Restrict staff operations by role. Validate payloads, parameterise queries, and use a single transaction for an issue or return. An agent accesses only predefined tools. \\
+Testability & Target \(\geq\)70\% automated coverage of critical backend logic. The final presentation also targets full coverage of the planned test scenarios. Measure the two separately. \\
+\bottomrule\end{tabularx}\par}
+Source basis: prototype evaluation criteria, repository README and final presentation, slides 7 and 10. Targets require a controlled evaluation. [3–5]
+
+\clearpage
+\reportheading{14}{subsection}{2.5  User stories and story cards}
+The acceptance examples below connect a user’s decision to a result that a tester can observe. The identifiers also link the stories to the requirements and workbook cases. [4, 9]
+
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.5099\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.1101\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.3800\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Story} & \textbf{User need} & \textbf{Acceptance example} \\\midrule
+US-01\newline Known item & As a student, I want to locate my prescribed textbook so I can check whether a copy is available. & Given a matching catalogue record, when I enter “Database Management Systems”, show the matching title and its shelf status. FR-01 · TC-02B. \\
+US-02\newline Discovery & As a student learning a new topic, I want suitable reading with availability so I can choose a usable resource. & Given a populated catalogue, when I ask for beginner machine-learning books, return relevant titles and stock counts. FR-02 · TC-02A. \\
+US-03\newline Circulation & As a librarian, I want a loan to identify a physical copy so that other copies remain available. & Given one available copy, issuing it creates one open loan. An on-time return releases it with zero fine. FR-03/04 · TC-01A/B. \\
+US-04\newline Onboarding & As a librarian, I want duplicates flagged so I can import a batch without overwriting a member. & Given three rows including one existing roll number, accept two and flag one for review. FR-05 · TC-03. \\
+US-05\newline Overdues & As a student, I want a due-date notice and a reproducible fine so I can settle my account. & Given an active loan five days late, apply the configured daily rate and queue the overdue notice. FR-06 · TC-04A. \\
+US-06\newline Acquisition & As a librarian, I want evidence of unmet demand so I can prioritise additional copies. & Given a title meeting the request threshold with only one available copy, flag it for acquisition review. FR-07 · TC-04B. \\
+\bottomrule\end{tabularx}\par}
+\begin{landscape}
+\reportheading{16}{section}{3  Design phase}
+\reportheading{14}{subsection}{3.1  Class diagram}
+A Student can have several IssuingDetails records, and each issue can incur at most one Fine. The Employee class processes circulation records. Two different responsibilities appear below the domain classes: the discovery agent asks the catalogue for matches, while the monitoring agent uses loans and demand logs to identify balances and alerts. [8]
+
+\par{\centering \includegraphics[width=\linewidth,height=126mm,keepaspectratio]{figures/image8.png}\par}
+\reportcaption{Figure 3.1. Domain classes, multiplicities and dependencies of the three agents.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams/Class\%20Diagram/ClassDiagram.png}{Full-size original}}
+\clearpage
+\reportheading{14}{subsection}{3.2  Sequence diagram}
+Read the numbered bands from top to bottom. In the search case, the agent supplies intent and the API checks the catalogue. In the issue case, the API validates the borrower and copy before confirming a loan. The lower bands show a scheduled fine calculation and a student-initiated return. [8]
+
+\par{\centering \includegraphics[width=\linewidth,height=126mm,keepaspectratio]{figures/image9.png}\par}
+\reportcaption{Figure 3.2. Search, issue, monitoring and return messages across six participants.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams/Sequence\%20Diagram/SequenceDiagram.png}{Full-size original}}
+\clearpage
+\reportheading{14}{subsection}{3.3  Collaboration diagram}
+The same objects collaborate in several workflows. For onboarding, follow messages 5.1–5.7 from the librarian’s import through duplicate checks to the insertion summary. For monitoring, messages 3.1–3.8 connect overdue detection to the fine, notification status and demand summary. The backend coordinates both workflows. [8]
+
+\par{\centering \includegraphics[width=\linewidth,height=126mm,keepaspectratio]{figures/image10.png}\par}
+\reportcaption{Figure 3.3. Numbered messages for discovery, issue, monitoring, return, onboarding and account review.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams/Collaboration\%20Diagram/Collaboration_Diagram.png}{Full-size original}}
+\clearpage
+\reportheading{14}{subsection}{3.4  Entity–relationship diagram}
+The conceptual model links a student to many loans, notices and search records. A loan may incur one fine, and an employee processes the issue. The SQL design refines the link to Book by introducing a separately identified physical copy in assets. SearchDemandLog belongs to the student independently of NotificationQueue. [5, 6, 8]
+
+\par{\centering \includegraphics[width=\linewidth,height=126mm,keepaspectratio]{figures/image11.png}\par}
+\reportcaption{Figure 3.4. Conceptual relationships between members, loans, titles, fines, staff, alerts and searches.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams/ER\%20Diagram/ER_Diagram.png}{Full-size original}}
+\end{landscape}
+\reportheading{16}{section}{4  Implementation}
+\reportheading{14}{subsection}{4.1  Application and database implementation}
+The published source includes a React and TypeScript student portal, a Vite build, Tailwind styling, and SQL scripts for MySQL. The portal starts with a sample student and keeps loan and notification changes in browser memory. Reloading restores the fixtures. The integrated architecture also calls for a staff portal, FastAPI routes and three controlled agents. [4–6]
+
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.4600\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.5400\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Area} & \textbf{Implementation in the submitted source} \\\midrule
+Search and assistant & The mock search scores title, author/publisher and category terms, then returns copy counts from fixtures. The Campus Agent drawer displays a fixed response that directs the student to library search. \\
+Loans and fines & Shared React state tracks the student’s loans. The loan rules use 14 days per loan and \rupee{}2 per late day. Returning a book freezes its charge at the return date. Marking a returned fine as paid updates the displayed balance. \\
+Notifications & The notification centre lists fixture notices. Marking one or all as read updates the counter in the same session. \\
+Persistence & schema.sql defines seven tables. seed.sql supplies sample members, titles, copies, loans, fines, notices and search logs. Connecting those records to the portal requires an application service. \\
+Documentation & The GitHub Actions workflow builds the MkDocs project and publishes it to GitHub Pages when the configured branch receives a push. \\
+\bottomrule\end{tabularx}\par}
+\reportheading{12}{}{From the conceptual model to the SQL schema}
+books holds title metadata and an ISBN. assets identifies each copy by asset\_id and records its shelf and status. loans links a student\_id to an asset\_id and uses issue\_id as its primary key. fines.issue\_id is unique, so a loan has at most one fine row. notifications and search\_logs reference students. Employee remains a conceptual staff role in this revision. [6]
+
+\begin{landscape}
+\reportheading{14}{subsection}{4.2  Deployment diagram}
+The proposed installation serves the browser bundle from a static host, runs FastAPI and scheduled jobs on the application server, and stores operational records in MySQL. The application server owns access to the model and notification providers. The implemented documentation workflow publishes the MkDocs site. The browser build used for Figures 4.2–4.7 runs independently with sample data. [4, 6, 8]
+
+\par{\centering \includegraphics[width=\linewidth,height=126mm,keepaspectratio]{figures/image12.png}\par}
+\reportcaption{Figure 4.1. Target runtime nodes, external services and the documentation deployment path.  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams/Deployement\%20Diagram/Deployment_Diagram.png}{Full-size original}}
+\end{landscape}
+\reportheading{14}{subsection}{4.3  Application screenshots}
+The following screens come from the production build of the student portal included in GitHub revision 21c0c56, captured on 2 December 2026. They follow the sample account from overview and search to return, payment and notification handling. [6]
+
+\par{\centering \includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figures/image13.png}\par}
+\reportcaption{Figure 4.2. The student dashboard opens with two active loans, an \rupee{}18 balance and two unread notices.}
+\reportheading{12}{}{Reading the dashboard}
+One of the two open loans is overdue. The \rupee{}18 balance includes \rupee{}12 on Clean Code and \rupee{}6 on a previously returned copy of Operating System Concepts. A returned book can therefore contribute to the balance after it has left the active-loan count.
+
+\clearpage
+\reportheading{14}{}{Resource discovery in the student portal}
+Submitting “Find machine learning resources” produces one result in the demonstration catalogue. The result identifies Machine Learning with Python, names the author, and reports the number of available copies. The interface’s AI label refers here to the local matching function. [6]
+
+\par{\centering \includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figures/image14.png}\par}
+\reportcaption{Figure 4.3. Topic search with the detected category, matching title and fixture availability.}
+\reportheading{12}{}{What a student can decide}
+The result card distinguishes the title from its availability. The student can see that the sample has three copies available. In the integrated design, the issue operation must recheck the chosen copy and the member’s eligibility before creating a loan.
+
+\begin{landscape}
+\reportheading{14}{}{Returning a book and settling its fine}
+The initial list shows Clean Code six days overdue. At \rupee{}2 per day its charge is \rupee{}12. After Return, the title moves into Fines to pay. The balance stays at \rupee{}18 until payment. Selecting Pay \rupee{}12 leaves the \rupee{}6 charge on Operating System Concepts. All changes take place in the current browser session. [6]
+
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth,height=.69\textheight,keepaspectratio]{figures/image15.png}
+\reportcaption{Figure 4.4. Before return, two active loans and one earlier unpaid fine.}
+\end{minipage}\hfill%
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth,height=.69\textheight,keepaspectratio]{figures/image16.png}
+\reportcaption{Figure 4.5. After return, one active loan and two payable fines.}
+\end{minipage}
+\par
+\clearpage
+\reportheading{14}{}{Student notices and the Campus Agent}
+The notification centre displays a due-date reminder, an overdue notice and a collection notice. Mark all read changes the unread count from two to zero. The assistant accepts a student message and returns its built-in guidance to use Intelligent Library Search. [6]
+
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth,height=.69\textheight,keepaspectratio]{figures/image17.png}
+\reportcaption{Figure 4.6. Notices for the sample member before marking them read.}
+\end{minipage}\hfill%
+\begin{minipage}[t]{.48\linewidth}\centering
+\includegraphics[width=\linewidth,height=.69\textheight,keepaspectratio]{figures/image18.png}
+\reportcaption{Figure 4.7. The assistant drawer after a student submits a topic request.}
+\end{minipage}
+\par
+\end{landscape}
+\begin{landscape}
+\reportheading{15}{}{Librarian portal — overdue loans and fines}
+After the librarian selected Run overdue check, the portal reported two overdue loans and \rupee{}95 in accrued fines. Introduction to Algorithms was 15 days late (\rupee{}75), and Operating System Concepts was four days late (\rupee{}20). This run created zero new fine records and zero new notifications. [11]
+\par{\centering \includegraphics[width=\linewidth,height=110mm,keepaspectratio]{figures/image19.jpg}\par}
+\reportcaption{Figure 4.8. Librarian monitoring dashboard after the overdue check.}
+\clearpage
+\reportheading{15}{}{Librarian portal — demand and purchase recommendations}
+The librarian can compare search activity with the copies available in each subject. Artificial Intelligence had the most searches (three), with all five copies available. Operating Systems had one search and one of two copies available. All six categories showed Normal status and the recommendation “No action.” [11]
+\par{\centering \includegraphics[width=\linewidth,height=110mm,keepaspectratio]{figures/image20.jpg}\par}
+\reportcaption{Figure 4.9. Searches, copy availability and purchase recommendations by subject.}
+\end{landscape}
+\reportheading{16}{section}{5  Testing}
+\reportheading{14}{subsection}{5.1  Test plan}
+The integrated test plan covers circulation, search routing, batch validation and monitoring. Each scenario needs a known starting state, an expected user-visible result and an independent check of the relevant records. The workbook identifies seven cases. It records all seven as “Not run” and contains no actual results. [9]
+
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.5199\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.4801\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Level} & \textbf{Method and evidence} \\\midrule
+Unit & Exercise date arithmetic on the due date, one day late and after return. Verify that paid charges drop out of the outstanding balance. Compare duplicate decisions with labelled examples. \\
+Integration & Seed a test database. Call the relevant API, save the response and inspect the affected rows. Check the same copy before and after issue or return. Re-run monitoring against an existing fine to check for duplicate charges. \\
+Functional & Use a student session for discovery and account views, and a staff session for issue, return and import. Record fixture identifiers, actions, expected and observed results for every workbook case. \\
+Performance and quality & Time predefined queries and common API calls. Measure precision on flagged duplicates and coverage on known overdues. Record the dataset, sample size and observed values beside the targets in Section 2.4. \\
+\bottomrule\end{tabularx}\par}
+\reportheading{12}{}{Entry and exit conditions}
+For an integrated run, initialise an isolated database, confirm the test member and physical copy, configure the fine rate and date, and make the applicable endpoints available. Save the initial state so each run is repeatable. Complete a case only after both the screen or API output and the required database changes match the expected result. Record discrepancies with a defect identifier.
+
+\reportheading{12}{}{Evidence available for this submission}
+The current frontend builds and its interactions can be exercised with the shipped fixtures. Section 5.3 records those observations. Database writes, external notification delivery and AI-provider calls require separate integration runs.
+
+\clearpage
+\reportheading{14}{subsection}{5.2  Test cases}
+The following cases preserve the identifiers, test inputs and expected outcomes in the team workbook. Its earlier store names map to the current schema: ISSUING\_DETAILS corresponds to loans, NOTIFICATION\_QUEUE to notifications, and SEARCH\_DEMAND\_LOGS to search\_logs. [6, 9]
+
+\reportheading{12}{}{Circulation}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.4799\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.2001\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.3200\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Case} & \textbf{Setup and action} & \textbf{Expected outcome} \\\midrule
+TC-01A\newline Issue & Use active member 1024160010 with borrowing capacity and no blocking fine. Issue the available BK-101 copy. & Record the issue and due date, decrement availability by one, and confirm the transaction. Inspect the loan and copy records. \\
+TC-01B\newline On-time return & Load the active TXN-8801 loan for BK-101. Return the copy on or before its due date. & Close the loan with the return date, restore one available copy, and confirm that no fine was created. \\
+\bottomrule\end{tabularx}\par}
+\reportheading{12}{}{Resource discovery and routing}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.4799\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.2001\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.3200\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Case} & \textbf{Setup and action} & \textbf{Expected outcome} \\\midrule
+TC-02A\newline Topic search & With a populated catalogue, submit “Find beginner friendly books on Machine Learning”. Inspect results and the search log. & Return relevant machine-learning or AI titles with current counts. Log the query and category, and complete discovery within 10 seconds. \\
+TC-02B\newline Two routes & Search for “Database Management Systems”, then ask for suggestions for learning web development. Compare outputs and log classifications. & The first request returns the specified title with availability and bypasses recommendation generation. The second returns relevant topic suggestions. Record the distinct query types. \\
+\bottomrule\end{tabularx}\par}
+Workbook execution status for TC-01A, TC-01B, TC-02A and TC-02B: Not run.
+
+\clearpage
+\reportheading{14}{}{Test cases (continued)}
+\reportheading{12}{}{Import, overdue monitoring and purchasing}
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.4799\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.2001\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.3200\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Case} & \textbf{Setup and action} & \textbf{Expected outcome} \\\midrule
+TC-03\newline Bulk import & Prepare three student rows. Roll 1024160010 already exists. Rolls 1024160135 and 1024160025 are new in this test fixture. Submit the batch as staff. & Accept the two new records and flag the existing roll number for review. The import summary must report two accepted and one flagged. \\
+TC-04A\newline Overdue fine & Set TXN-7002 five days past its due date. Configure the workbook’s rate of \rupee{}5 per day. Run overdue monitoring for the active loan. & Report five late days, create or update a \rupee{}25 fine linked to the loan, and queue an overdue reminder for the student. \\
+TC-04B\newline Demand & Use BK-305, Artificial Intelligence: A Modern Approach, with one available copy. Supply a month with at least ten requests. Run demand analysis. & Flag the title as high demand with low availability. The purchase recommendation must show its demand measure and remaining stock. \\
+\bottomrule\end{tabularx}\par}
+Workbook execution status for TC-03, TC-04A and TC-04B: Not run.
+
+\reportheading{12}{}{Fine-policy fixture}
+TC-04A explicitly supplies \rupee{}5 per day as its test input. The browser prototype sets \rupee{}2 per day. Five late days would therefore produce \rupee{}10 in the browser and \rupee{}25 in the workbook scenario. An integrated test must set the policy for its fixture before comparing the result. [6, 9]
+
+\clearpage
+\reportheading{14}{subsection}{5.3  Frontend observations and conclusion}
+The following observations were made in a local browser session on 2 December 2026 using the production frontend included in revision 21c0c56. The catalogue, loans and notices came from the repository’s frontend fixtures. [6]
+
+{\small\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\linewidth}{@{}>{\hsize=0.6401\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.3599\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Action} & \textbf{Observed result} \\\midrule
+Build the frontend & Installing the locked dependencies and running the production build completed the TypeScript and Vite steps successfully. \\
+Open the student portal & The initial cards displayed two active loans, one overdue loan, \rupee{}18 outstanding and two unread notifications. \\
+Search by topic & “Find machine learning resources” returned Machine Learning with Python. The result card showed three of three copies available. \\
+Return Clean Code & Active loans fell from two to one. The \rupee{}12 fine appeared under Fines to pay, and the balance remained \rupee{}18. \\
+Settle the returned fine & Selecting the \rupee{}12 payment reduced the displayed balance to \rupee{}6. \\
+Mark all notices read & The unread count fell from two to zero and the individual mark-as-read controls disappeared. \\
+Send the assistant a request & The drawer displayed the student’s request and the preset reply directing the student to Intelligent Library Search. \\
+\bottomrule\end{tabularx}\par}
+\reportheading{12}{}{Conclusion}
+The student portal demonstrates how a borrower can move from a topic search to an availability decision and from an overdue notice to a settled charge. The return example makes the distinction between circulation and payment visible: returning the book stops further late charges, while settlement clears the existing balance.
+
+The copy-level SQL schema provides a basis for persisting those actions. The remaining integration work is to connect the portal to authenticated services, enforce circulation rules against shared copy records, and run the workbook cases against that environment. Those runs would supply the evidence needed to assess the project’s accuracy, coverage and latency targets.
+
+\clearpage
+\reportheading{16}{section}{Project references}
+Project materials are from the AKS1110 repository at revision 21c0c56, dated 2 December 2026. The diagram captions link to the original full-resolution files.
+
+[1]  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/README.md}{Project README and scope}
+
+[2]  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/project-proposal/AI-EnabledSmartLibManagementSystem.pdf}{Project proposal, 29 August 2026}
+
+[3]  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/project-report-prototype-stage/AI_EnabledSmartLibManagementSystem.tex}{Prototype report, LaTeX source}
+
+[4]  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/index.md}{GitHub Pages documentation, index.md}
+
+[5]  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/project-report-final/Presentation/SE_Smart_Library_Presentation\%20\%28final\%20pdf\%29.pdf}{End-semester presentation, slides 1–11}
+
+[6]  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/tree/21c0c56004565da07dc3e859da8c1950658f6a42/code/frontend}{Frontend source}, \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/code/backend/database/schema.sql}{MySQL schema}, \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/code/backend/database/seed.sql}{seed data} and \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/.github/workflows/mkdocs.yml}{documentation workflow}
+
+[7]  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/gantt_chart-LibraryMgmtSystem.pdf}{Gantt chart} and \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/gantt_chart-LibraryMgmtSystem.xlsx}{project schedule workbook}
+
+[8]  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/tree/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Diagrams}{Team diagrams in docs/Diagrams}
+
+[9]  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/blob/21c0c56004565da07dc3e859da8c1950658f6a42/docs/Test_Cases_SmartLibraryMgmtSystem.xlsx}{Smart Library Management System test-case workbook}
+
+[10]  \href{https://github.com/AKS1110/SE_AI-EnabledSmartLibraryManagementSystem/tree/21c0c56004565da07dc3e859da8c1950658f6a42/journals}{Development journals and final-week project notes}
+
+Course format.  UCS503 Project File Table of Content (END SEM), supplied course specimen.
+
+\end{document}
