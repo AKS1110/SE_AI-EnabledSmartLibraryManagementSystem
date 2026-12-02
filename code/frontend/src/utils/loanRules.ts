@@ -2,7 +2,7 @@ import type { MockLoan } from "../mockData/mockData";
 
 // The library's loan rules. Change them here and the whole app follows.
 export const LOAN_PERIOD_DAYS = 14;
-export const FINE_PER_DAY = 2;
+export const FINE_PER_DAY = 5;
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -76,12 +76,4 @@ export function calculateLoanDetails(loan: MockLoan): MockLoan {
           : "UNPAID"
         : loan.Paid_Status,
   };
-}
-
-// Whole days from today until a date (negative if the date has passed).
-export function daysUntil(dateString: string): number {
-  return Math.round(
-    (getDateTimestamp(dateString) - getDateTimestamp(formatDate(new Date()))) /
-      MS_PER_DAY
-  );
 }
